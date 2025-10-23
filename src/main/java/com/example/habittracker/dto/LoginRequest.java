@@ -1,5 +1,10 @@
 package com.example.habittracker.dto;
 
+import com.example.habittracker.annotation.Encrypted;
+import com.example.habittracker.serializer.EncryptedStringDeserializer;
+import com.example.habittracker.serializer.EncryptedStringSerializer;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -10,13 +15,19 @@ import jakarta.validation.constraints.NotBlank;
 @Schema(description = "User login request")
 public class LoginRequest {
 
-    @Schema(description = "User's email address", example = "john.doe@example.com", required = true)
+    @Schema(description = "User's email address (encrypted)", example = "encrypted_email_data", required = true)
     @NotBlank(message = "Email is required")
     @Email(message = "Email must be valid")
+    @Encrypted
+    @JsonSerialize(using = EncryptedStringSerializer.class)
+    @JsonDeserialize(using = EncryptedStringDeserializer.class)
     private String email;
 
-    @Schema(description = "User's password", example = "SecurePassword123!", required = true)
+    @Schema(description = "User's password (encrypted)", example = "encrypted_password_data", required = true)
     @NotBlank(message = "Password is required")
+    @Encrypted
+    @JsonSerialize(using = EncryptedStringSerializer.class)
+    @JsonDeserialize(using = EncryptedStringDeserializer.class)
     private String password;
 
     // Default constructor

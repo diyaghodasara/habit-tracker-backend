@@ -7,9 +7,9 @@ spring:
 
   # Database Configuration
   datasource:
-    url: jdbc:postgresql://localhost:5432/habittracker
-    username: habittracker
-    password: password
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/habittracker}
+    username: ${DB_USERNAME:habittracker}
+    password: ${DB_PASSWORD:password-habittracker}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 20

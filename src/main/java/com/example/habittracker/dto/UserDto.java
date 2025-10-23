@@ -1,6 +1,11 @@
 package com.example.habittracker.dto;
 
+import com.example.habittracker.annotation.Encrypted;
+import com.example.habittracker.serializer.EncryptedStringDeserializer;
+import com.example.habittracker.serializer.EncryptedStringSerializer;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.OffsetDateTime;
@@ -16,10 +21,16 @@ public class UserDto {
     @Schema(description = "Unique user identifier", example = "123e4567-e89b-12d3-a456-426614174000")
     private UUID userId;
 
-    @Schema(description = "User's full name", example = "John Doe")
+    @Schema(description = "User's full name (encrypted)", example = "encrypted_name_data")
+    @Encrypted
+    @JsonSerialize(using = EncryptedStringSerializer.class)
+    @JsonDeserialize(using = EncryptedStringDeserializer.class)
     private String name;
 
-    @Schema(description = "User's email address", example = "john.doe@example.com")
+    @Schema(description = "User's email address (encrypted)", example = "encrypted_email_data")
+    @Encrypted
+    @JsonSerialize(using = EncryptedStringSerializer.class)
+    @JsonDeserialize(using = EncryptedStringDeserializer.class)
     private String email;
 
     @Schema(description = "Whether user has OAuth2 authentication", example = "false")

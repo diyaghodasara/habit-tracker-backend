@@ -39,7 +39,7 @@ public class AuthController {
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     public ResponseEntity<AuthResponse> signup(@Valid @RequestBody SignupRequest signupRequest) {
-        logger.info("Signup request for email: {}", signupRequest.getEmail());
+        logger.info("Signup request received for user");
         AuthResponse response = authService.signup(signupRequest);
         return ResponseEntity.ok(response);
     }
@@ -52,7 +52,7 @@ public class AuthController {
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
-        logger.info("Login request for email: {}", loginRequest.getEmail());
+        logger.info("Login request received for user");
         AuthResponse response = authService.login(loginRequest);
         return ResponseEntity.ok(response);
     }

@@ -25,5 +25,6 @@ public interface StreakMapper {
      */
     @Mapping(target = "user", ignore = true)
     @Mapping(target = "habit", ignore = true)
+    @Mapping(target = "currentStreakValue", ignore = true)
     Streak toEntity(StreakDto streakDto);
 }

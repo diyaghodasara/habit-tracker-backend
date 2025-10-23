@@ -49,7 +49,7 @@ public class User {
     private List<Streak> streaks = new ArrayList<>();
 
     // Default constructor for JPA
-    protected User() {}
+    public User() {}
 
     // Constructor for email/password users
     public User(String name, String email, String passwordHash) {
