@@ -1,0 +1,111 @@
+# Production Configuration for Habit Tracker Backend
+# This configuration is optimized for production deployment
+
+spring:
+  # Database Configuration (Production)
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/habittracker}
+    username: ${SPRING_DATASOURCE_USERNAME:habittracker}
+    password: ${SPRING_DATASOURCE_PASSWORD:password}
+    hikari:
+      maximum-pool-size: 50
+      minimum-idle: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      leak-detection-threshold: 60000
+
+  # JPA Configuration (Production)
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          time_zone: UTC
+        connection:
+          provider_disables_autocommit: true
+
+  # Flyway Configuration (Production)
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    clean-disabled: true
+
+# Application-specific Configuration (Production)
+app:
+  # JWT Configuration (Production)
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-expiration: 900000  # 15 minutes
+    refresh-token-expiration: 2592000000  # 30 days
+
+  # Frontend Configuration (Production)
+  frontend:
+    url: ${APP_FRONTEND_URL:https://your-frontend-domain.com}
+
+  # Habit Configuration
+  habit:
+    unique-title-per-user: true
+
+# Server Configuration (Production)
+server:
+  port: 8080
+  servlet:
+    context-path: /
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
+    min-response-size: 1024
+
+# Management/Actuator Configuration (Production)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Logging Configuration (Production)
+logging:
+  level:
+    root: WARN
+    com.example.habittracker: INFO
+    org.springframework.security: WARN
+    org.springframework.web: WARN
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: WARN
+    org.springframework.boot.autoconfigure: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-},%X{spanId:-}] %logger{36} - %msg%n"
+  file:
+    name: /var/log/habit-tracker/application.log
+    max-size: 100MB
+    max-history: 30
+
+# SpringDoc OpenAPI Configuration (Production)
+springdoc:
+  api-docs:
+    enabled: false  # Disable in production for security
+  swagger-ui:
+    enabled: false  # Disable in production for security
+
+# Security Configuration (Production)
+security:
+  require-ssl: true

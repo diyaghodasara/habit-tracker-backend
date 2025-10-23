@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: habit-tracker-postgres
+    environment:
+      POSTGRES_DB: habittracker
+      POSTGRES_USER: habittracker
+      POSTGRES_PASSWORD: password
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - habit-tracker-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U habittracker -d habittracker"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Habit Tracker Backend Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: habit-tracker-app
+    environment:
+      # Database Configuration
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/habittracker
+      SPRING_DATASOURCE_USERNAME: habittracker
+      SPRING_DATASOURCE_PASSWORD: password
+      
+      # JWT Configuration
+      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production-minimum-256-bits
+      
+      # OAuth2 Configuration (Google)
+      GOOGLE_CLIENT_ID: <<GOOGLE_CLIENT_ID>>
+      GOOGLE_CLIENT_SECRET: <<GOOGLE_CLIENT_SECRET>>
+      
+      # Application Configuration
+      SPRING_PROFILES_ACTIVE: docker
+      APP_FRONTEND_URL: http://localhost:3000
+      
+      # Flyway Configuration
+      SPRING_FLYWAY_ENABLED: true
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration
+      
+      # Logging Configuration
+      LOGGING_LEVEL_COM_EXAMPLE_HABITTRACKER: INFO
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: DEBUG
+      
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - habit-tracker-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Redis (Optional - for production refresh token storage)
+  redis:
+    image: redis:7-alpine
+    container_name: habit-tracker-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - habit-tracker-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    profiles:
+      - redis
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  habit-tracker-network:
+    driver: bridge
