@@ -1,0 +1,119 @@
+# Development Configuration for Habit Tracker Backend
+# This configuration is optimized for local development
+
+spring:
+  # Allow circular references for development
+  main:
+    allow-circular-references: true
+  
+  # Database Configuration (Development)
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/habittracker}
+    username: ${DB_USERNAME:habittracker}
+    password: ${DB_PASSWORD:password-habittracker}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # JPA Configuration (Development)
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+  # Flyway Configuration (Development)
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+
+  # OAuth2 Configuration (Development)
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:<<GOOGLE_CLIENT_ID>>}
+            client-secret: ${GOOGLE_CLIENT_SECRET:<<GOOGLE_CLIENT_SECRET>>}
+            scope:
+              - openid
+              - profile
+              - email
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+            token-uri: https://www.googleapis.com/oauth2/v4/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+            user-name-attribute: sub
+
+# Application-specific Configuration (Development)
+app:
+  # Encryption Configuration
+  encryption:
+    key: ${ENCRYPTION_KEY:your-super-secret-encryption-key-change-this-in-production-minimum-256-bits-required}
+  
+  # JWT Configuration (Development)
+  jwt:
+    secret: ${JWT_SECRET:<<JWT_SECRET>>}
+    access-token-expiration: 900000  # 15 minutes in milliseconds
+    refresh-token-expiration: 2592000000  # 30 days in milliseconds
+
+  # Frontend Configuration (Development)
+  frontend:
+    url: ${APP_FRONTEND_URL:http://localhost:3000}
+
+  # Habit Configuration
+  habit:
+    unique-title-per-user: true
+
+# Server Configuration (Development)
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# Management/Actuator Configuration (Development)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# Logging Configuration (Development)
+logging:
+  level:
+    com.example.habittracker: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# SpringDoc OpenAPI Configuration (Development)
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+  show-actuator: true
